@@ -506,7 +506,7 @@ for fold, (train_idx, test_idx) in enumerate(skf.split(df, df['rock_type'])):
                 r2 = r2_score(y_qry[:, i], pred_dl_c_fs[:, i]); rmse = np.sqrt(mean_squared_error(y_qry[:, i], pred_dl_c_fs[:, i])); mae = mean_absolute_error(y_qry[:, i], pred_dl_c_fs[:, i])
             fwd_fs_dl_constrained_metrics.append({'Fold': fold+1, 'Target': name, 'Model': 'DeepNN_constrained', 'R2': r2, 'RMSE': rmse, 'MAE': mae})
 
-        # 3. Pre‑trained RF/XGB baselines
+        # 3. Pre-trained RF/XGB baselines
         rf_fn_full = RandomForestRegressor(n_estimators=HYPERPARAMS['n_estimators_rf'], random_state=seed).fit(X_train, y_train[:,0])
         rf_fr_full = RandomForestRegressor(n_estimators=HYPERPARAMS['n_estimators_rf'], random_state=seed).fit(X_train, y_train[:,1])
         rf_se_full = RandomForestRegressor(n_estimators=HYPERPARAMS['n_estimators_rf'], random_state=seed).fit(X_train, y_train[:,2])
@@ -665,7 +665,7 @@ with pd.ExcelWriter('cv_results_enhanced.xlsx') as writer:
 
 print("\n5-fold CV results saved to cv_results_enhanced.xlsx")
 
-# -------------------------- 9. LORTO INVERSE EXPERIMENT (CSM inverse added) -
+# -------------------------- 9. LORTO INVERSE EXPERIMENT ---------------------
 print("\nStarting LORTO inverse evaluation...")
 rock_types = df['rock_type'].unique()
 
@@ -768,7 +768,7 @@ for test_rock in rock_types:
     # Similarly for minimal, just use the same CSM-predicted SE (since minimal also uses SE)
     pred_csm_inv_min = pred_csm_inv_full  # minimal only differs in inputs but inverse output same
 
-    # Per‑rock metrics
+    # Per-rock metrics
     per_rock_metrics(y_te, inv_full_test_mean, test_rock, 'Full', 'DeepNN_zero', inverse_targets)
     per_rock_metrics(y_te, pred_lr_se, test_rock, 'Full', 'Lin_SE', inverse_targets)
     per_rock_metrics(y_te, pred_lr_full, test_rock, 'Full', 'Lin_full', inverse_targets)
@@ -921,12 +921,12 @@ try:
             for i, targ in enumerate(targets):
                 sv = shap_vals[i]
                 shap.summary_plot(sv, features=test[:50], feature_names=feature_names, show=False)
-                plt.title(f'SHAP summary – {task} {targ}')
+                plt.title(f'SHAP summary - {task} {targ}')
                 plt.tight_layout()
                 plt.savefig(f'shap_{safe_filename(task)}_{safe_filename(targ)}_beeswarm.png', dpi=150)
                 plt.close()
                 shap.summary_plot(sv, features=test[:50], feature_names=feature_names, plot_type='bar', show=False)
-                plt.title(f'SHAP bar – {task} {targ}')
+                plt.title(f'SHAP bar - {task} {targ}')
                 plt.tight_layout()
                 plt.savefig(f'shap_{safe_filename(task)}_{safe_filename(targ)}_bar.png', dpi=150)
                 plt.close()
@@ -979,7 +979,7 @@ plt.figure(figsize=(8,5))
 plt.errorbar(summary['frac'], summary['mean'], yerr=summary['std'], marker='o', capsize=5)
 plt.xlabel('Fraction of training data')
 plt.ylabel('Validation loss (weighted MSE)')
-plt.title('Learning Curve – Inverse Full DeepNN')
+plt.title('Learning Curve - Inverse Full DeepNN')
 plt.grid(True)
 plt.savefig('learning_curve.png', dpi=150)
 plt.close()
@@ -1073,7 +1073,7 @@ lo_rmse = [lorto_ucs.loc[m, 'RMSE'] if m in lorto_ucs.index else np.nan for m in
 x = np.arange(len(models))
 width = 0.35
 fig, axes = plt.subplots(1, 2, figsize=(14,6))
-axes[0].bar(x - width/2, cv_r2, width, label='5‑fold CV (interpolation)', color=C_TEAL)
+axes[0].bar(x - width/2, cv_r2, width, label='5-fold CV (interpolation)', color=C_TEAL)
 axes[0].bar(x + width/2, lo_r2, width, label='LORTO (extrapolation)', color=C_CORAL)
 axes[0].set_xticks(x)
 axes[0].set_xticklabels(models)
@@ -1082,7 +1082,7 @@ axes[0].set_title('(a) R²')
 axes[0].legend()
 axes[0].grid(True, axis='y')
 
-axes[1].bar(x - width/2, cv_rmse, width, label='5‑fold CV', color=C_TEAL)
+axes[1].bar(x - width/2, cv_rmse, width, label='5-fold CV', color=C_TEAL)
 axes[1].bar(x + width/2, lo_rmse, width, label='LORTO', color=C_CORAL)
 axes[1].set_xticks(x)
 axes[1].set_xticklabels(models)
@@ -1096,7 +1096,7 @@ plt.savefig(os.path.join('output_figures','generalization_gap.png'))
 plt.close()
 
 # ---------------------------------------------------------------------------
-# 4. Per‑rock LORTO RMSE heatmap
+# 4. Per-rock LORTO RMSE heatmap
 # ---------------------------------------------------------------------------
 print("Generating per-rock LORTO heatmap...")
 pivot = lorto_per_rock_df[lorto_per_rock_df['Task']=='Full'].pivot_table(
@@ -1113,13 +1113,13 @@ pivot = pivot[[c for c in cols if c in pivot.columns]]
 
 fig, ax = plt.subplots(figsize=(12,10))
 sns.heatmap(pivot, annot=True, fmt='.1f', cmap='YlOrRd', cbar_kws={'label':'UCS RMSE (MPa)'}, ax=ax)
-ax.set_title('Figure HEAT: Per‑rock‑type LORTO UCS RMSE (full‑sensor)', fontweight='bold')
+ax.set_title('Figure HEAT: Per-rock-type LORTO UCS RMSE (full-sensor)', fontweight='bold')
 plt.tight_layout()
 plt.savefig(os.path.join('output_figures','per_rock_heatmap.png'))
 plt.close()
 
 # ---------------------------------------------------------------------------
-# 5. Soft vs hard physics constraint (few‑shot)
+# 5. Soft vs hard physics constraint (few-shot)
 # ---------------------------------------------------------------------------
 print("Generating soft vs hard constraint figure...")
 if fwd_fs_dl_metrics and fwd_fs_dl_constrained_metrics:
@@ -1161,7 +1161,7 @@ ax.axis('off')
 forward_box = FancyBboxPatch((0.05, 0.5), 0.35, 0.3, boxstyle="round,pad=0.02", 
                              fc='lightblue', ec=C_NAVY, lw=2)
 ax.add_patch(forward_box)
-ax.text(0.225, 0.75, 'Forward Multi‑task DeepNN', ha='center', fontweight='bold')
+ax.text(0.225, 0.75, 'Forward Multi-task DeepNN', ha='center', fontweight='bold')
 ax.text(0.225, 0.65, '7 inputs → 128 → 64 → 32', ha='center', fontsize=9)
 ax.text(0.225, 0.58, 'Heads: FN, FR, SE', ha='center', fontsize=9)
 
@@ -1192,7 +1192,7 @@ plt.savefig(os.path.join('output_figures','architecture_schematic.png'))
 plt.close()
 
 # ---------------------------------------------------------------------------
-# 7. Laboratory‑to‑TBM virtual sensing roadmap (conceptual)
+# 7. Laboratory-to-TBM virtual sensing roadmap (conceptual)
 # ---------------------------------------------------------------------------
 print("Generating roadmap schematic...")
 fig, ax = plt.subplots(figsize=(12,8))
@@ -1201,14 +1201,14 @@ ax.axis('off')
 # Flow boxes
 steps = [
     ('Laboratory LCM database', '171 tests, 15 rock types'),
-    ('Physics‑regularised surrogate', 'Forward + Inverse DeepNN'),
+    ('Physics-regularised surrogate', 'Forward + Inverse DeepNN'),
     ('Forward model', 'FN, FR, SE'),
     ('Inverse model', 'UCS, BTS'),
     ('Uncertainty (OOD detector)', 'Epistemic std'),
     ('TBM field data', 'Cutterhead power, AR'),
-    ('Field SE estimate', 'Power‑derived'),
+    ('Field SE estimate', 'Power-derived'),
     ('Rock strength estimate', 'Virtual sensing'),
-    ('Few‑shot recalibration', '5 calibration cuts'),
+    ('Few-shot recalibration', '5 calibration cuts'),
 ]
 y = 0.85
 for title, desc in steps:
@@ -1219,7 +1219,7 @@ for title, desc in steps:
     ax.text(0.25, y-0.03, desc, ha='center', fontsize=9)
     y -= 0.13
 
-ax.set_title('Figure ROAD: Laboratory‑to‑TBM virtual sensing roadmap (conceptual)', fontweight='bold')
+ax.set_title('Figure ROAD: Laboratory-to-TBM virtual sensing roadmap (conceptual)', fontweight='bold')
 plt.tight_layout()
 plt.savefig(os.path.join('output_figures','roadmap.png'))
 plt.close()
